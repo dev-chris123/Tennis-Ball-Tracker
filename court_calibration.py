@@ -7,10 +7,10 @@ from get_points import get_points
 # Imports the function responsible for collecting court reference points
 
 real_points = np.array([
-    [0, 0],
-    [13.5, 0],
-    [13.5, 21],
-    [0, 21]
+    [13.5, 21.0],  # Near-left service box corner
+    [22.5, 21.0],  # Near-right service box corner
+    [22.5, 39.0],  # Far-right service box corner
+    [13.5, 39.0]   # Far-left service box corner
 ], dtype=np.float32)
 # Establishes real-world points representing the four corners of selected service boxes
 def calibrate_court(video_path):

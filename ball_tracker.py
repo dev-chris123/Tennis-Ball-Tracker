@@ -1,9 +1,7 @@
-
+import csv
 import math
 import cv2
 import numpy as np
-import os
-from court_calibration import calibrate_court, transform_point
 print("BALL TRACKER STARTED")
 clicked_point = None
 
@@ -59,13 +57,6 @@ def detect_ball(frame, previous_frame):
         x, y, w, h = cv2.boundingRect(contour)
         aspect_ratio = w / max(h, 1)
 
-        print(
-            "Contour:",
-            "area =", area,
-            "aspect ratio =", round(aspect_ratio, 2),
-            "center =", (x + w // 2, y + h // 2)
-        )
-
         if not (30 < area < 1500):
             continue
 
@@ -87,8 +78,6 @@ def detect_ball(frame, previous_frame):
             4 * np.pi * area / (perimeter ** 2)
         )
 
-        print("Circularity:", round(circularity, 3))
-
         if circularity < 0.15:
             continue
 
@@ -109,25 +98,6 @@ def calculate_pixel_speed(position1, position2, frame_difference, fps):
         return 0
 
     return distance / elapsed_time
-def show_frame(capture, frame_number):
-    # Save the current video position
-    current_position = capture.get(cv2.CAP_PROP_POS_FRAMES)
-
-    # Jump to the requested frame
-    capture.set(cv2.CAP_PROP_POS_FRAMES, frame_number)
-
-    ret, frame = capture.read()
-
-    if ret:
-        print("Displaying frame:", frame_number)
-        cv2.imshow("Exact Frame", frame)
-        cv2.waitKey(0)
-        cv2.destroyWindow("Exact Frame")
-    else:
-        print("Could not read frame:", frame_number)
-
-    # Restore the original video position
-    capture.set(cv2.CAP_PROP_POS_FRAMES, current_position)
 def pause_video():
     key = cv2.waitKey(1) & 0xFF
 
@@ -148,20 +118,20 @@ def pause_video():
                 return False
 
     return True
-video_path = "serve_video.mp4"
-start_frame = 150  # Temporary example; replace with serve-contact frame
-calibration = calibrate_court(video_path)
+video_path = "serve_montage.mp4"
+start_frame = 150
 
-if calibration is None:
-    print("Court calibration failed.")
-    exit()
-
-matrix, image_points = calibration
 capture = cv2.VideoCapture(video_path)
 
+if not capture.isOpened():
+    print("ERROR: Could not open video.")
+    exit()
 fps = capture.get(cv2.CAP_PROP_FPS)
-print("Video FPS:", fps)
-show_frame(capture, 160)
+width = capture.get(cv2.CAP_PROP_FRAME_WIDTH)
+height = capture.get(cv2.CAP_PROP_FRAME_HEIGHT)
+
+print("Resolution:", width, "x", height)
+print("FPS:", fps)
 capture.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
 
 ret, previous_frame = capture.read()
@@ -214,6 +184,9 @@ while capture.isOpened():
                 selected = closest
     print("Candidates:", len(candidates),
           "| Selected:", selected is not None)
+    if previous_ball_center is not None and selected is None:
+        print("Ball lost. Ending tracking.")
+        break
     if selected is not None:
         center, contour = selected
 
@@ -243,7 +216,26 @@ while capture.isOpened():
     if not pause_video():
         break
 capture.release()
+if not trajectory:
+    print("No ball detections recorded.")
+    capture.release()
+    cv2.destroyAllWindows()
+    exit()
 
+with open("trajectory.csv", "w", newline="") as file:
+    writer = csv.writer(file)
+
+    writer.writerow(["Frame", "X", "Y", "Time"])
+
+    first_frame = trajectory[0][0]
+
+    for frame_number, position in trajectory:
+        x, y = position
+        time = (frame_number - first_frame) / fps
+
+        writer.writerow([frame_number, x, y, time])
+
+print("Trajectory saved to trajectory.csv")
 if len(trajectory) >= 2:
     total_distance = 0
 
@@ -279,5 +271,19 @@ if len(trajectory) >= 2:
     print("Total pixel distance:", total_distance)
     print("Elapsed time:", elapsed_time)
     print("Average pixel speed:", average_speed, "pixels/second")
+    if len(trajectory) >= 3:
+        first_frame, first_position = trajectory[0]
+        third_frame, third_position = trajectory[2]
+
+        frame_difference = third_frame - first_frame
+
+        initial_speed = calculate_pixel_speed(
+            first_position,
+            third_position,
+            frame_difference,
+            fps
+        )
+
+        print("Initial pixel speed:", initial_speed, "pixels/second")
 
 cv2.destroyAllWindows()

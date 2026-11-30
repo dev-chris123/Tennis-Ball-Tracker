@@ -1,28 +1,30 @@
-import pandas as pd
+
+import csv
 import matplotlib.pyplot as plt
 
-data = pd.read_csv("tracked_positions.csv")
-serve_data = data[
-    (data["Frame"] >= 165) &
-    (data["Frame"] <= 170)
-]
+frames = []
+x_positions = []
+y_positions = []
+times = []
 
-x_positions = data["X"]
-y_positions = data["Y"]
+with open("trajectory.csv", "r") as file:
+    reader = csv.DictReader(file)
 
-plt.plot(
-    serve_data["X"],
-    serve_data["Y"],
-    marker="o",
-    markersize=5,
-    linewidth=1
-)
+    for row in reader:
+        frames.append(int(row["Frame"]))
+        x_positions.append(float(row["X"]))
+        y_positions.append(float(row["Y"]))
+        times.append(float(row["Time"]))
+
+plt.figure(figsize=(10, 6))
+
+plt.plot(x_positions, y_positions, marker="o")
 
 plt.gca().invert_yaxis()
 
 plt.xlabel("X Position (pixels)")
 plt.ylabel("Y Position (pixels)")
-plt.title("Tracked Tennis Ball Trajectory")
+plt.title("Tennis Ball Trajectory")
 
-plt.grid()
+plt.grid(True)
 plt.show()
