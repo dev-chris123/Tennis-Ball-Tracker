@@ -1,70 +1,52 @@
-# Tennis Ball Tracking & Speed Estimation
+# Tennis Ball Tracker — Beta 1.0
 
-An experimental computer vision project built with Python and OpenCV to detect and track tennis balls in video footage, map court landmarks, and analyze ball movement.
+A Python-based tennis ball tracking project using computer vision. The program detects and tracks a manually selected yellow tennis ball across video frames, records its trajectory, exports tracking data to CSV, and visualizes its movement.
 
 ## Features
 
-- Detects tennis balls using HSV color filtering and contour detection.
-- Tracks ball positions across video frames.
-- Calibrates court landmarks using perspective transformation.
-- Exports tracked coordinates to CSV.
-- Visualizes ball trajectories.
-- Experiments with estimating ball speed from video footage.
+- **Manual ball selection:** Select the approximate ball location in the video to initialize tracking.
+- **Color-based detection:** Uses HSV color segmentation to identify yellow tennis ball candidates.
+- **Motion detection:** Compares consecutive frames to distinguish moving objects from stationary background objects.
+- **Contour filtering:** Filters candidates using area, aspect ratio, and circularity.
+- **Frame-by-frame tracking:** Tracks the selected ball across consecutive frames using its previous position.
+- **Automatic stopping:** Ends tracking when the ball is no longer detected.
+- **CSV export:** Saves frame numbers, pixel coordinates, and timestamps.
+- **Trajectory visualization:** Plots the recorded ball movement.
+
+## Requirements
+
+- Python 3
+- OpenCV
+- NumPy
+- Matplotlib
+
+Install the dependencies:
+
+```bash
+pip install opencv-python numpy matplotlib
+```
 
 ## Project Structure
 
-| File | Purpose |
-|---|---|
-| `ball_tracker.py` | Detects and tracks tennis balls in video footage. |
-| `court_calibration.py` | Maps image coordinates to court coordinates using perspective transformation. |
-| `get_points.py` | Collects court reference points for calibration. |
-| `find_serve_frames.py` | Helps identify serve frames in video footage. |
-| `speed_calculation.py` | Calculates image-plane ball speed. |
-| `speed_estimator.py` | Experiments with ground-plane projected speed estimation. |
-| `plot_trajectory.py` | Generates visualizations of tracked ball trajectories. |
-
-## Technologies
-
-- Python
-- OpenCV
-- NumPy
-- Pandas
-- Matplotlib
-
-## Installation
-
-Clone the repository:
-
-```bash
-git clone YOUR_REPOSITORY_URL
-cd TennisProject
+```text
+Tennis-Ball-Tracker/
+│
+├── ball_tracker.py
+├── plot_trajectory.py
+├── serve_video.mp4
+├── trajectory.csv
+└── README.md
 ```
 
-Install dependencies:
+Your project may contain additional supporting Python files.
 
-```bash
-pip install -r requirements.txt
-```
+## How to Run
 
-## Usage
+### 1. Prepare your video
 
-1. Place your tennis video in the project directory.
-2. Run the appropriate Python script to begin ball tracking.
-3. Select the court reference points when prompted.
-4. Review the exported tracking coordinates and trajectory visualization.
+Place your tennis video in the project directory.
 
-## Current Limitations
+Update the video filename in `ball_tracker.py`:
 
-This project is an ongoing experiment.
-
-- Ball detection can produce false positives or miss frames.
-- Tracking accuracy depends on lighting, video quality, and camera positioning.
-- Court perspective transformation maps points onto the court plane. Since a tennis ball travels through the air, this projection does not establish its true three-dimensional trajectory.
-- Speed estimates are experimental and have not been validated against radar measurements. They should not be interpreted as actual serve speeds.
-
-## Project Status
-
-Alpha — core detection, tracking, court calibration, CSV export, and trajectory visualization are implemented. Accuracy improvements and further validation remain ongoing.
-## Example Output
-
-![Tennis Ball Trajectory](trajectory_example.png)
+```python
+video_path = "serve_video.mp
