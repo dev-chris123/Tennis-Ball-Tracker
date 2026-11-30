@@ -19,3 +19,20 @@ trajectory.csv
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Experimental files excluded from Beta 1.0
+analyze_trajectory.py
+camera_calibration.py
+camera_parameters.py
+court_calibration.py
+find_serve_frames.py
+get_points.py
+speed_calculation.py
+speed_estimator.py
+video_metadata.py
+
+# Test files
+serve_montage.mp4
+serve_video.mp4
+tracked_positions.csv
+trajectory_example.png
