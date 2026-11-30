@@ -36,10 +36,10 @@ def get_points(video_path):
 
     def update_display():
         display = original_frame.copy()
-        # Creates a copy of the original video frame
+
         for i, (x, y) in enumerate(points):
             cv2.circle(display, (x, y), 7, (0, 0, 255), -1)
-        # Iterates through a list of selected points, and takes x and y values
+
             cv2.putText(
                 display,
                 str(i + 1),
@@ -49,7 +49,7 @@ def get_points(video_path):
                 (0, 255, 0),
                 2
             )
-        # Method that creates a number next to each selected point
+
         cv2.imshow(window_name, display)
         # Method displays the modified image in OpenCV window
     def click_event(event, x, y, flags, params):
